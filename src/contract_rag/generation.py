@@ -65,13 +65,17 @@ class AnswerResult(BaseModel):
     timings_ms: dict[str, float] = Field(default_factory=dict)
 
 
+def _attr(v: str) -> str:
+    return v.replace("&", "&amp;").replace('"', "&quot;")  # titles like '"Confidential Information"' can't break the tag
+
+
 def build_prompt(question: str, sources: list[Source]) -> str:
     """Context first, question last: models attend best to instructions at the end of long input."""
     parts = []
     for i, s in enumerate(sources, start=1):
         text = s.text.replace("</source", "&lt;/source")  # a contract can't close our tag early
         pages = f"{s.page_start}" if s.page_start == s.page_end else f"{s.page_start}-{s.page_end}"
-        parts.append(f'<source id="{i}" contract="{s.doc_title}" section="{s.section_title}" pages="{pages}">\n'
+        parts.append(f'<source id="{i}" contract="{_attr(s.doc_title)}" section="{_attr(s.section_title)}" pages="{pages}">\n'
                      f"{text}\n</source>")
     return "<context>\n" + "\n".join(parts) + f"\n</context>\n\n<question>{question}</question>"
 
@@ -116,7 +120,7 @@ def verify_citations(llm: LLMAnswer, sources: list[Source]) -> tuple[list[Citati
 
 
 def _generate(prompt: str) -> tuple[LLMAnswer, dict[str, int]]:
-    response = gemini.call(lambda: gemini.client.models.generate_content(
+    response = gemini.call(lambda: gemini.client().models.generate_content(
         model=GEN_MODEL,
         contents=prompt,
         config={

@@ -1,0 +1,16 @@
+.git
+.venv
+.env
+**/__pycache__
+.cache
+.models
+.eval_cache
+.pytest_cache
+qdrant_local
+qdrant_storage
+data/raw
+data/uploads
+evals
+tests
+docs
+**/.DS_Store

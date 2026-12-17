@@ -64,31 +64,13 @@ class ContractStore:
         flt = self._doc_filter(doc_id).filter if doc_id else None
         return self.client.count(self.collection, count_filter=flt, exact=True).count
 
+    def documents(self) -> dict[str, int]:
+        """doc_id -> chunk count, via a facet on the indexed doc_id field (no scroll over every point)."""
+        hits = self.client.facet(self.collection, key="doc_id", limit=100_000, exact=True).hits
+        return {str(h.value): h.count for h in hits}
+
     @staticmethod
     def _doc_filter(doc_id: str) -> models.FilterSelector:
         return models.FilterSelector(filter=models.Filter(
             must=[models.FieldCondition(key="doc_id", match=models.MatchValue(value=doc_id))]
         ))
-
-
-# --- Baseline from the tutorial, kept for the eval ablation (Phase 7). ---
-class QdrantStorage:
-    def __init__(self, collection="docs_gemini", dim=3072):
-        self.client = get_client()
-        self.collection = collection
-        if not self.client.collection_exists(collection):
-            self.client.create_collection(collection, vectors_config=models.VectorParams(size=dim, distance=models.Distance.COSINE))
-
-    def upsert(self, ids, vectors, payloads):
-        points = [models.PointStruct(id=i, vector=v, payload=p) for i, v, p in zip(ids, vectors, payloads)]
-        self.client.upsert(self.collection, points=points)
-
-    def search(self, query_vector, top_k=5):
-        results = self.client.query_points(self.collection, query=query_vector, with_payload=True, limit=top_k).points
-        contexts, sources = [], set()
-        for r in results:
-            payload = r.payload or {}
-            if payload.get("text"):
-                contexts.append(payload["text"])
-                sources.add(payload.get("source", ""))
-        return contexts, list(sources)

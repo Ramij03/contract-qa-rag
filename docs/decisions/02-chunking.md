@@ -47,4 +47,4 @@ Sample section titles: `14.7 Limitation of Liability`, `8.3 Magenta Data`, `12.4
 - Repeated text in parents: each child stores its parent text. Simple; costs some storage.
 
 ## Baseline kept
-`load_and_chunk_pdf` (tutorial's 1000-*token* sentence splitter, no structure) stays for the eval ablation.
+The tutorial's 1000-*token* splitter was removed in Phase 8 (it overflowed the 512-token model); the ablation in 07 compares clause chunks against fixed-size 1400-char chunks instead.

@@ -1,13 +1,42 @@
 # Contract Q&A with RAG
 
-Ask questions about commercial contracts and get answers grounded in the exact clause, with
-contract, section and page citations. Built on 510 real contracts from the
-[CUAD dataset](https://www.atticusprojectai.org/cuad), whose lawyer-labelled answers double as the evaluation set.
+[![tests](https://github.com/Ramij03/contract-qa-rag/actions/workflows/tests.yml/badge.svg)](https://github.com/Ramij03/contract-qa-rag/actions/workflows/tests.yml)
 
-> **Status: in progress.** Ingestion, retrieval and cited answers (`POST /query`) are built and tested;
-> the full eval suite and UI are next. Every design decision is written up in [`docs/decisions/`](docs/decisions/).
+Upload a contract, ask a question in plain English, get the answer **with the exact clause, section and page**,
+every quote verified word for word against the contract. If the answer isn't there, it says so instead of guessing.
+Evaluated on real contracts from the [CUAD dataset](https://www.atticusprojectai.org/cuad) (510 commercial contracts),
+whose lawyer-labelled clauses double as the evaluation set. Runs with one command (`make demo`); every design decision
+is written up in [`docs/decisions/`](docs/decisions/).
 
-## Key findings so far
+![Contract Q&A: answer with a verified citation](docs/images/ui.jpg)
+
+## Results (held-out test set: 50 contracts never looked at while building)
+
+| | |
+|---|---|
+| Answer correct, when it answers | **86%** (36 of 42), wrong 5%, partial 10% |
+| Answerable questions refused ("not found") | 26%, traced: 9 retrieval misses, 5 LLM misses, 1 threshold |
+| Off-topic questions refused | 100%, all before any LLM call |
+| "Clause not in this contract" refused | 59% |
+| Answers whose every claim is backed by its own verified quote | 92% |
+| Cost / latency | ~2.4k tokens in, 195 out per question; p50 2.3 s |
+
+Graded against CUAD lawyers' highlighted clauses ([`07-evals.md`](docs/decisions/07-evals.md),
+[results](evals/results/)). **Biggest lever found:** passing 10 chunks to the LLM instead of 5 puts the right
+clause in front of it 88% of the time instead of 78% (+1.4k tokens). Now the default; the table above was
+measured with 5, so `make eval-generation` reruns it.
+
+## Key findings
+
+**0. Ablation: what actually moved retrieval** (120 held-out questions, 95% intervals in
+[`07-evals.md`](docs/decisions/07-evals.md)):
+- The context header ("Contract: … | Section: …" on every chunk) is the biggest win: **+41 points** when
+  searching all contracts (27% → 68%), because a clause alone doesn't say which contract it's from.
+- Clause-aware chunking vs fixed-size: **no measurable retrieval difference**; its value is whole clauses and
+  section/page citations.
+- BM25 hybrid helps within one contract (88% → 92%) but **hurts across contracts** (68% → 60%): it can't match
+  the contract name and drags in other contracts' clauses. Fix: route to the named contract (deferred).
+- The "not found" threshold, fitted on dev, refuses 94% of off-topic test questions and 2% of answerable ones.
 
 **1. The popular technique didn't help.** Rerankers are standard RAG advice. I measured two, twice,
 on lawyer-labelled CUAD questions (60 per run, 20 contracts):
@@ -58,38 +87,51 @@ Question ─► dense + BM25 search ─► RRF fusion ─► top chunks ─► w
 | Vector store & idempotent ingestion | [04](docs/decisions/04-store-and-ingestion.md) |
 | Hybrid retrieval & the reranker experiment | [05](docs/decisions/05-retrieval.md) |
 | Prompt, structured output, citation verification, `/query` | [06](docs/decisions/06-generation.md) |
+| Eval set, ablation, threshold, end-to-end grading | [07](docs/decisions/07-evals.md) |
+| API, UI, Docker, upload safety, logging | [08](docs/decisions/08-app-and-ops.md) |
 
 ## Run it
 
+**Everything in Docker** (Qdrant, API, Inngest, UI):
 ```bash
-cp .env.example .env              # GEMINI_API_KEY only needed for answers (Phase 6) or EMBED_BACKEND=gemini
-uv sync
-uv run pytest                     # 61 tests; no API key or server (fetches the 88 KB BM25 vocabulary once)
-
-# download CUAD (~100 MB) into data/raw/cuad/, then:
-uv run python -m contract_rag.ingest data/raw/cuad/CUAD_v1/full_contract_pdf --limit 20
-uv run python evals/reranker_eval.py --n 60
-
-uv run uvicorn contract_rag.api:app --port 8000   # then:
-curl -X POST localhost:8000/query -H 'content-type: application/json' \
-     -d '{"question": "Is there a cap on liability?"}'
+cp .env.example .env          # add GEMINI_API_KEY
+make demo                     # builds, starts, loads 5 sample contracts
 ```
+UI http://localhost:8501 · API docs http://localhost:8000/docs · Inngest runs http://localhost:8288
 
-Qdrant runs embedded in `./qdrant_local` by default (no Docker needed). For a server:
-`docker compose up -d` and set `QDRANT_URL=http://localhost:6333`.
+**Local development:**
+```bash
+uv sync
+uv run pytest                                  # 71 tests; no API key or server needed
+uv run uvicorn contract_rag.api:app --port 8000
+uv run streamlit run ui/app.py                 # API_URL defaults to http://localhost:8000
+npx inngest-cli@latest dev -u http://localhost:8000/api/inngest   # only for uploads via the API/UI
+```
+Without Docker, Qdrant runs embedded in `./qdrant_local`. Ingest from the command line:
+`uv run python -m contract_rag.ingest data/sample` (or `data/raw/cuad/CUAD_v1/full_contract_pdf --limit 20`).
+
+**Evals** (download CUAD into `data/raw/cuad/` first):
+```bash
+uv run python evals/build_set.py          # frozen eval set (already committed)
+uv run python evals/ingest_variants.py    # 120 contracts × 3 chunking variants (~20 min, local)
+make eval-retrieval                       # ablation + threshold, local
+make eval-generation                      # end to end: Gemini answers + Gemini judge, resumable
+```
 
 Inspect how any PDF is parsed: `uv run python -m contract_rag.parsing path/to/contract.pdf`
 
 ## Stack
 Python 3.13 · uv · Qdrant · fastembed (arctic-embed-m dense, BM25 sparse, optional reranker) · Gemini · pymupdf4llm ·
-FastAPI + Inngest (durable, per-batch ingestion steps) · pytest
+FastAPI + Inngest (durable, per-batch ingestion steps) · Streamlit · Docker Compose · pytest
 
 ## Limits (honest list)
-- Embeddings run locally (~10 chunks/s on a laptop CPU, all 510 contracts ≈ 40 min). The Gemini backend's free tier
-  (100/min, 1000/day) is too small for the full dataset.
+- Embeddings run locally (~10 chunks/s on a laptop CPU, all 510 contracts ≈ 40 min).
+- No auth: anyone who can reach the API can query every contract. Docker Compose binds every port to 127.0.0.1 for that reason.
 - Aggregation questions across many contracts ("which contracts…?") aren't handled well yet.
 - Scanned PDFs are rejected (no OCR).
-- Retrieval thresholds for "not found" are not calibrated yet (Phase 7), so off-topic questions still reach the LLM
-  (which then answers "not found").
-- Citation checks prove the quote is real, not that the answer matches it (Phase 7 measures that).
+- 26% of answerable questions got "not found" (measured with 5 chunks; mostly retrieval misses, now 10 chunks).
+- The threshold can't catch "clause absent" questions (they look like real ones); the LLM catches 59% of them.
+- The published end-to-end grades are by Claude Opus 5.5 with a written rubric (the Gemini judge ran out of
+  free quota after 16; they agreed 13/16), not by a lawyer. `make eval-generation` regrades with Gemini.
+- Citation checks prove the quote is real, not that the answer matches it (graded: 92% faithful).
 - Cross-contract questions can miss clauses that use different wording ("without cause" vs "for convenience").

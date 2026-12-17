@@ -28,4 +28,4 @@ citations impossible. Garbage in, garbage retrieved.
 
 ## What's next
 Phase 2 uses the `#` headings and page numbers from `ParsedDoc` to split contracts into clauses.
-The old `chunking.load_and_chunk_pdf` stays untouched as the **baseline** for the eval ablation.
+The old tutorial parser was removed in Phase 8; the eval ablation (07) keeps this parser fixed and varies only the chunking.

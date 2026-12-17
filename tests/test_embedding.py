@@ -34,7 +34,7 @@ def gemini_backend(monkeypatch):
 @pytest.fixture
 def fake(gemini_backend, monkeypatch):
     models = FakeModels()
-    monkeypatch.setattr(gemini, "client", SimpleNamespace(models=models))
+    monkeypatch.setattr(gemini, "client", lambda: SimpleNamespace(models=models))
     return models
 
 
@@ -57,13 +57,17 @@ def test_vectors_are_unit_length(fake):
 
 
 def test_count_mismatch_fails_loudly(gemini_backend, monkeypatch):
-    monkeypatch.setattr(gemini, "client", SimpleNamespace(models=FakeModels(drop_one=True)))
+    fake_client = SimpleNamespace(models=FakeModels(drop_one=True))
+    monkeypatch.setattr(gemini, "client", lambda: fake_client)
     with pytest.raises(RuntimeError, match="asked for 3"):
         embedding.embed_documents(["a", "b", "c"])
 
 
-def test_sdk_retries_5xx_but_leaves_429_to_us():
-    retry = gemini.client._api_client._http_options.retry_options
+def test_sdk_retries_5xx_but_leaves_429_to_us(monkeypatch):
+    monkeypatch.setenv("GEMINI_API_KEY", "test-key")  # CI has no key; building the client makes no call
+    gemini.client.cache_clear()
+    retry = gemini.client()._api_client._http_options.retry_options
+    gemini.client.cache_clear()  # later tests must not reuse the dummy-key client
     assert retry.attempts == 6  # SDK default is no retries at all
     assert 429 not in retry.http_status_codes and 503 in retry.http_status_codes
 
@@ -101,14 +105,16 @@ class FlakyModels(FakeModels):
 def test_per_minute_429_waits_as_told_then_succeeds(gemini_backend, monkeypatch):
     sleeps = []
     monkeypatch.setattr(gemini.time, "sleep", sleeps.append)
-    monkeypatch.setattr(gemini, "client", SimpleNamespace(models=FlakyModels([quota_error("50s")])))
+    fake_client = SimpleNamespace(models=FlakyModels([quota_error("50s")]))
+    monkeypatch.setattr(gemini, "client", lambda: fake_client)
     assert len(embedding.embed_documents(["a"])) == 1
     assert 50 <= sleeps[0] <= 51  # server's hint + jitter
 
 
 def test_daily_429_fails_fast_with_clear_message(gemini_backend, monkeypatch):
     monkeypatch.setattr(gemini.time, "sleep", lambda s: pytest.fail("must not wait 18 hours"))
-    monkeypatch.setattr(gemini, "client", SimpleNamespace(models=FlakyModels([quota_error("66022s")])))
+    fake_client = SimpleNamespace(models=FlakyModels([quota_error("66022s")]))
+    monkeypatch.setattr(gemini, "client", lambda: fake_client)
     with pytest.raises(gemini.QuotaExhausted, match="18.3 h"):
         embedding.embed_documents(["a"])
 

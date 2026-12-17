@@ -1,0 +1,49 @@
+{"id": "q000", "correctness": "correct", "faithful": false, "reason": "Right: WGT may terminate on change of control without approval; but 'WGT may terminate' lead-in is not in any quote."}
+{"id": "q005", "correctness": "correct", "faithful": true, "reason": "Consent required with the two exceptions, as in gold."}
+{"id": "q009", "correctness": "incorrect", "faithful": true, "reason": "Says no minimum is specified, but gold sets $9M/$12M Minimum Revenue Targets."}
+{"id": "q010", "correctness": "correct", "faithful": true, "reason": "Exclusion of consequential damages with wilful breach/fraud carve-out matches gold."}
+{"id": "q015", "correctness": "correct", "faithful": true, "reason": "60 days' notice without cause, verbatim."}
+{"id": "q016", "correctness": "correct", "faithful": false, "reason": "IP becomes Company's property (correct); 'assigns all her rights' and the [2] claim have no supporting quote."}
+{"id": "q020", "correctness": "correct", "faithful": true, "reason": "Duval named as intended third-party beneficiary."}
+{"id": "q024", "correctness": "correct", "faithful": true, "reason": "License to use Duval Identification, verbatim."}
+{"id": "q025", "correctness": "correct", "faithful": true, "reason": "Both parties insure, $5M, additional insured: all in gold and quote."}
+{"id": "q026", "correctness": "incorrect", "faithful": false, "reason": "Says 'No' joint ownership; gold has jointly developed extensions as joint property. 'No' is not supported by the quotes."}
+{"id": "q028", "correctness": "partial", "faithful": true, "reason": "Describes a narrow sub-restriction; misses the main ban on competitor postage advertising."}
+{"id": "q032", "correctness": "correct", "faithful": true, "reason": "Renewed tacitly every year."}
+{"id": "q033", "correctness": "correct", "faithful": true, "reason": "Limited to direct costs, no consequential damages."}
+{"id": "q034", "correctness": "partial", "faithful": true, "reason": "Lists surviving provisions incl. inventory sell-off; misses continuing licenses after expiry and payment duty on sell-off."}
+{"id": "q038", "correctness": "partial", "faithful": true, "reason": "Describes the license and sublicense right, but vague on the key point: sublicensing to Affiliates."}
+{"id": "q039", "correctness": "correct", "faithful": true, "reason": "Carve-outs for indemnification and Section 14 breaches."}
+{"id": "q040", "correctness": "correct", "faithful": true, "reason": "Nevada."}
+{"id": "q041", "correctness": "correct", "faithful": true, "reason": "Consent required, void otherwise, termination right."}
+{"id": "q042", "correctness": "correct", "faithful": true, "reason": "Nontransferable license, assignment needs consent."}
+{"id": "q044", "correctness": "correct", "faithful": true, "reason": "Contractor: 6 months in Extended Term (plus NICE's 45 days, also quoted)."}
+{"id": "q045", "correctness": "correct", "faithful": false, "reason": "bw-3 and franchisees correct; the catering-covenant detail is not in the quotes."}
+{"id": "q048", "correctness": "correct", "faithful": true, "reason": "Escrow deposit, updates and release triggers match gold."}
+{"id": "q049", "correctness": "correct", "faithful": true, "reason": "Seller assigns Assigned IP to Backhaul."}
+{"id": "q052", "correctness": "correct", "faithful": true, "reason": "30 days before Expiration Date."}
+{"id": "q058", "correctness": "correct", "faithful": true, "reason": "Starts on the date hereof (Commencement Date), as gold."}
+{"id": "q059", "correctness": "correct", "faithful": true, "reason": "Unlimited rights of utilization, verbatim."}
+{"id": "q061", "correctness": "correct", "faithful": true, "reason": "T&B may not solicit customers during the Term."}
+{"id": "q066", "correctness": "partial", "faithful": true, "reason": "Discusses assignment on asset sale; misses the gold point: 1% fee to JHU on a Liquidity Event."}
+{"id": "q068", "correctness": "correct", "faithful": true, "reason": "Exclusive endorsement and exclusive worldwide license."}
+{"id": "q070", "correctness": "correct", "faithful": true, "reason": "Irrevocable, perpetual license to Xencor on termination."}
+{"id": "q075", "correctness": "correct", "faithful": true, "reason": "Mutual non-disparagement during Support Period."}
+{"id": "q079", "correctness": "correct", "faithful": true, "reason": "Sublicense under IP of Company or its Affiliates."}
+{"id": "q082", "correctness": "correct", "faithful": true, "reason": "Licensor Group grants to Licensee Group."}
+{"id": "q089", "correctness": "correct", "faithful": true, "reason": "One 5-year renewal, notice by Nov 30 2004."}
+{"id": "q093", "correctness": "correct", "faithful": true, "reason": "Termination Fee and its formula."}
+{"id": "q094", "correctness": "correct", "faithful": true, "reason": "Termination on asset sale or ownership change."}
+{"id": "q097", "correctness": "correct", "faithful": true, "reason": "Both parties insure, name both as insured; omits the $1M/$2M limits (minor)."}
+{"id": "q098", "correctness": "correct", "faithful": true, "reason": "Each party insures during term + 5 years."}
+{"id": "q099", "correctness": "correct", "faithful": true, "reason": "Law of the state where the restaurant is located."}
+{"id": "q105", "correctness": "correct", "faithful": true, "reason": "Astellas may terminate on 6 months' notice for any reason."}
+{"id": "q106", "correctness": "correct", "faithful": true, "reason": "No soliciting Key Individuals; 18-month period."}
+{"id": "q119", "correctness": "correct", "faithful": true, "reason": "Audit rights matching gold."}
+{"id": "q123", "correctness": "incorrect", "faithful": true, "reason": "Asserts post-termination obligations (cease use within 30 days); label says absent. Arguably a CUAD label miss."}
+{"id": "q127", "correctness": "correct", "faithful": true, "reason": "Says no affiliate license is mentioned: consistent with absent."}
+{"id": "q131", "correctness": "incorrect", "faithful": true, "reason": "Implies subsidiaries are beneficiaries; scope clause, not a third-party beneficiary right."}
+{"id": "q138", "correctness": "correct", "faithful": true, "reason": "IP stays with EIT; no transfer to counterparty: consistent with absent."}
+{"id": "q140", "correctness": "correct", "faithful": true, "reason": "Says no notice period to terminate renewal is mentioned."}
+{"id": "q142", "correctness": "incorrect", "faithful": true, "reason": "Presents performance/availability efforts as a warranty during the term; label says no warranty duration."}
+{"id": "q147", "correctness": "correct", "faithful": true, "reason": "Says no at-will termination provision."}

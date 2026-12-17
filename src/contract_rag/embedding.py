@@ -74,7 +74,7 @@ def too_long(text: str) -> bool:
 
 
 def _embed_gemini(batch: list[str], task_type: str) -> list[list[float]]:
-    response = gemini.call(lambda: gemini.client.models.embed_content(
+    response = gemini.call(lambda: gemini.client().models.embed_content(
         model=GEMINI_MODEL,
         contents=batch,
         config={"task_type": task_type, "output_dimensionality": EMBED_DIM},
@@ -148,14 +148,3 @@ def sparse_documents(texts: list[str]) -> list[SparseEmbedding]:
 
 def sparse_query(question: str) -> SparseEmbedding:
     return next(iter(_bm25().query_embed(question)))
-
-
-# --- Baseline from the tutorial, kept for the eval ablation (Phase 7). ---
-# Bug kept on purpose: questions embedded as RETRIEVAL_DOCUMENT, 3072 dims, no batching.
-def embed_texts(texts: list[str]) -> list[list[float]]:
-    response = gemini.client.models.embed_content(
-        model=GEMINI_MODEL,
-        contents=texts,
-        config={"task_type": "RETRIEVAL_DOCUMENT", "output_dimensionality": 3072},
-    )
-    return [item.values for item in response.embeddings]

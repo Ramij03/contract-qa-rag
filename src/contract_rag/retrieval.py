@@ -7,9 +7,9 @@
                                                        → swap each chunk for its whole section (parent), dedupe
                                                        → abstain if even the best match is weak
 
-Why the reranker is off by default: measured on 60 CUAD questions, hybrid search alone found the
-answer in the top 5 for 88%; MiniLM reranking 82%, bge-reranker-base 67%, while adding 1-2 s per
-question. See docs/decisions/05-retrieval.md and evals/reranker_eval.py.
+Why the reranker is off by default: on 120 held-out CUAD questions it didn't reliably help (MiniLM:
+-4 points one-contract, +8 cross-contract, both within noise) and adds ~1 s; bge-reranker-base hurt in
+every run. See docs/decisions/05-retrieval.md, 07-evals.md and evals/retrieval_eval.py.
 """
 
 import math
@@ -25,16 +25,18 @@ from contract_rag.store import DENSE, SPARSE, ContractStore
 
 PREFETCH_K = 40  # per search type: wide net, cheap (vector search is fast)
 FUSED_K = 30  # candidates after fusion (and for the reranker, whose cost grows linearly with this)
-FINAL_K = 5  # chunks kept
+FINAL_K = 10  # chunks kept: 5 put the gold clause in front of the LLM 78% of the time, 10 → 88% (+1.4k tokens, 07-evals)
 MAX_CONTEXT_CHARS = 24_000  # ≈6k tokens of parent sections sent to the LLM
 
 USE_RERANK = os.getenv("USE_RERANK", "0") == "1"  # default for retrieve(); each call can override
 RERANK_MODEL = os.getenv("RERANK_MODEL", "BAAI/bge-reranker-base")
 
 # "Not found" thresholds. Each signal has its own scale, so each has its own threshold.
-# Both are placeholders until Phase 7 tunes them on answerable vs unanswerable CUAD questions.
-RERANK_ABSTAIN_BELOW = 0.0  # reranker logit
-SIMILARITY_ABSTAIN_BELOW = 0.0  # cosine of question vs best chunk (-1..1); 0.0 = never abstain yet
+# Similarity: fitted on the dev split to refuse ≤2% of answerable questions (evals/retrieval_eval.py).
+# On test it refuses 94% of off-topic questions but only 6% of "clause absent" ones: those look like
+# real contract questions, so the LLM's own "not found" has to catch them.
+SIMILARITY_ABSTAIN_BELOW = float(os.getenv("SIMILARITY_ABSTAIN_BELOW", "0.269"))  # arctic-embed-m cosine
+RERANK_ABSTAIN_BELOW = 0.0  # reranker logit; not calibrated (reranker off by default)
 
 
 @dataclass(frozen=True)

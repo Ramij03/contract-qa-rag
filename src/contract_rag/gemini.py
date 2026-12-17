@@ -7,6 +7,7 @@ Only the server's RetryInfo.retryDelay tells them apart, so 429 is handled here,
 import os
 import random
 import time
+from functools import cache
 from typing import Callable, TypeVar
 
 from dotenv import load_dotenv
@@ -25,15 +26,18 @@ class QuotaExhausted(RuntimeError):
     """The API asked us to wait longer than MAX_429_WAIT_S: daily quota is gone."""
 
 
-# The SDK retries nothing by default. Here it retries timeouts and 5xx with exponential backoff + jitter.
-client = genai.Client(
-    api_key=os.getenv("GEMINI_API_KEY"),
-    http_options=types.HttpOptions(
-        retry_options=types.HttpRetryOptions(
-            attempts=6, initial_delay=2.0, max_delay=60.0, http_status_codes=[408, 500, 502, 503, 504],
+@cache
+def client() -> genai.Client:
+    """Created on first use: importing the app (local embeddings, tests, Docker build) needs no API key."""
+    # The SDK retries nothing by default. Here it retries timeouts and 5xx with exponential backoff + jitter.
+    return genai.Client(
+        api_key=os.getenv("GEMINI_API_KEY"),
+        http_options=types.HttpOptions(
+            retry_options=types.HttpRetryOptions(
+                attempts=6, initial_delay=2.0, max_delay=60.0, http_status_codes=[408, 500, 502, 503, 504],
+            ),
         ),
-    ),
-)
+    )
 
 
 def retry_delay(e: ClientError) -> float | None:

@@ -1,0 +1,16 @@
+name: tests
+on: [push, pull_request]
+permissions:
+  contents: read  # least privilege: CI only reads the code
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+      - uses: actions/cache@v4  # chunking tests use the real tokenizer: 0.4 GB model, download it once
+        with:
+          path: .models
+          key: models-${{ hashFiles('src/contract_rag/embedding.py') }}
+      - run: uv sync --frozen
+      - run: uv run pytest -q  # no API key needed: Gemini calls are faked

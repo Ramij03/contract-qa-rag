@@ -13,9 +13,6 @@ import re
 import uuid
 from dataclasses import dataclass
 
-from llama_index.core.node_parser import SentenceSplitter
-from llama_index.readers.file import PDFReader
-
 from contract_rag.parsing import ParsedDoc
 
 CHILD_CHARS = 1400  # ≈350 tokens: small enough that one chunk = one idea, so its vector is precise
@@ -211,17 +208,4 @@ def chunk_document(doc: ParsedDoc, too_long=None) -> list[Chunk]:
                 parent_page_end=sec.page_end,
                 content_hash=hashlib.sha256(f"v{CHUNK_VERSION}:{embed_text}".encode()).hexdigest()[:16],
             ))
-    return chunks
-
-
-# --- Baseline from the tutorial, kept for the eval ablation (Phase 7). ---
-_baseline_splitter = SentenceSplitter(chunk_size=1000, chunk_overlap=200)
-
-
-def load_and_chunk_pdf(path: str) -> list[str]:
-    docs = PDFReader().load_data(file=path)
-    chunks = []
-    for d in docs:
-        if getattr(d, "text", None):
-            chunks.extend(_baseline_splitter.split_text(d.text))
     return chunks

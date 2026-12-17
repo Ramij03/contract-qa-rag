@@ -3,19 +3,17 @@ name = "contract-answering-rag"
 version = "0.1.0"
 description = "Contract Q&A RAG with hybrid search, citations and evals"
 readme = "README.md"
-authors = [
-    { name = "Your Name", email = "you@example.com" }
-]
+authors = [{ name = "Rami Jamal" }]
 requires-python = ">=3.13"
 dependencies = [
     "fastapi>=0.166.0",
     "fastembed>=0.9.1",
     "google-genai>=3.9.0",
+    "httpx>=0.29.0",
     "inngest>=0.5.20",
-    "llama-index>=0.14.26",
-    "llama-index-readers-file>=0.8.0",
     "pymupdf4llm>=2.2",
     "python-dotenv>=1.2.4",
+    "python-multipart>=0.0.34",
     "qdrant-client>=1.20.0",
     "streamlit>=1.68.0",
     "uvicorn>=0.56.0",
