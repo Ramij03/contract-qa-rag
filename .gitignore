@@ -1,0 +1,24 @@
+# Python-generated files
+__pycache__/
+*.py[oc]
+build/
+dist/
+wheels/
+*.egg-info
+
+# Virtual environments
+.venv
+
+# Secrets
+.env
+
+# Local data / state
+qdrant_storage/
+data/raw/
+.eval_cache/
+qdrant_local/
+.models/
+.cache/
+
+# macOS
+.DS_Store

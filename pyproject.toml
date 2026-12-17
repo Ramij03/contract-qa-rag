@@ -1,0 +1,34 @@
+[project]
+name = "contract-answering-rag"
+version = "0.1.0"
+description = "Contract Q&A RAG with hybrid search, citations and evals"
+readme = "README.md"
+authors = [
+    { name = "Your Name", email = "you@example.com" }
+]
+requires-python = ">=3.13"
+dependencies = [
+    "fastapi>=0.166.0",
+    "fastembed>=0.9.1",
+    "google-genai>=3.9.0",
+    "inngest>=0.5.20",
+    "llama-index>=0.14.26",
+    "llama-index-readers-file>=0.8.0",
+    "pymupdf4llm>=2.2",
+    "python-dotenv>=1.2.4",
+    "qdrant-client>=1.20.0",
+    "streamlit>=1.68.0",
+    "uvicorn>=0.56.0",
+]
+
+[build-system]
+requires = ["uv_build>=0.13.12,<0.14.0"]
+build-backend = "uv_build"
+
+[tool.uv.build-backend]
+module-name = "contract_rag"
+
+[dependency-groups]
+dev = [
+    "pytest>=9.2.0",
+]

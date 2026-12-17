@@ -1,0 +1,8 @@
+# Qdrant server. Phase 8 adds the API, Inngest dev server and UI here.
+# Then set QDRANT_URL=http://localhost:6333 in .env (default without it: embedded local mode in ./qdrant_local).
+services:
+  qdrant:
+    image: qdrant/qdrant:latest  # pin to the version you test with (client is qdrant-client 1.20)
+    ports: ["6333:6333"]
+    volumes: ["./qdrant_storage:/qdrant/storage"]
+    restart: unless-stopped
