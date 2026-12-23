@@ -46,6 +46,16 @@ question → `not_found` with no LLM call, JSON log line written · `docker comp
 | Write to `.part`, then atomic rename | Ingestion never reads a half-written file |
 | Scanned PDF → `NonRetriableError` | Retrying can't add a text layer; fail once with the reason |
 
+## Deleting a contract
+`DELETE /documents/{doc_id}`, and a bin button with a confirmation in the UI.
+
+| Decision | Why |
+|---|---|
+| Remove the PDF first, then the index entries | If Qdrant fails halfway, the contract is still listed and can be deleted again. The other order could leave a private PDF on disk that nothing shows |
+| Ingestion checks that the PDF still exists after each batch | A contract deleted while it is being indexed would otherwise come back with the next batch |
+| Only the copy in `UPLOAD_DIR` is deleted | Contracts loaded from the command line keep their original file |
+| The embedding cache is left alone | It holds hashes and vectors, no text or names, and makes adding the same contract again cheap |
+
 ## Observability
 One JSON log line per question: hashed question (not the text: contracts are confidential), status, whether the
 LLM was called, top similarity, sources, citations kept/rejected, tokens, latency, model and prompt version.
@@ -63,5 +73,4 @@ Ingestion is visible per step in the Inngest dashboard.
 ## Deliberately deferred
 - Auth and per-user document isolation (any caller can query every contract).
 - Contract routing for cross-contract questions (07, finding 3).
-- Deleting a contract via the API (`ContractStore.delete_document` exists; no endpoint yet).
 - Hosted deployment; Langfuse-style tracing.

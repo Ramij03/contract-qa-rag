@@ -78,6 +78,8 @@ those words were found in the contract, digit for digit.
   <img src="docs/images/phone-clause.jpg" width="250" alt="Phone: the clause with the quote highlighted">
 </p>
 
+Each contract has a delete button, which removes its uploaded PDF and everything indexed from it.
+
 If nothing in the contracts supports an answer, the app says so. If the model gives a quote that isn't in the
 contract, the quote is dropped and the claim is marked, not hidden.
 
@@ -121,7 +123,7 @@ Port 8000 taken? `make demo APP_PORT=8010`.
 **Local development:**
 ```bash
 uv sync
-uv run pytest                                  # 72 tests; no API key or server needed
+uv run pytest                                  # 78 tests; no API key or server needed
 node --test tests/ui_text.test.mjs             # UI text logic (quote highlighting, names)
 uv run uvicorn contract_rag.api:app --port 8000   # UI and API on http://localhost:8000
 npx inngest-cli@latest dev -u http://localhost:8000/api/inngest   # only for uploads via the API/UI

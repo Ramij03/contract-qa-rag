@@ -19,7 +19,7 @@
   </header>
   <div id="rail-body">
     <div class="rail-head">
-      <h2 id="rail-title">Contracts</h2>
+      <h2 id="rail-title" tabindex="-1">Contracts</h2>
       <button id="clear" type="button" hidden>Search all</button>
     </div>
     <p id="rail-hint">Pick one or more to narrow the search.</p>
@@ -88,6 +88,12 @@
   </div>
 </section>
 
+<dialog id="confirm" aria-labelledby="c-title" aria-describedby="c-text">
+  <h2 id="c-title">Delete this contract?</h2>
+  <p id="c-text"><strong id="c-name"></strong><span id="c-detail"></span>The app’s copy of the PDF and everything indexed from it will be removed. You can’t undo this.</p>
+  <p id="c-error" role="alert" hidden></p>
+  <div><button id="c-no" type="button" autofocus>Keep it</button><button id="c-yes" type="button">Delete contract</button></div>
+</dialog>
 <div id="scrim" hidden></div>
 <div id="drop" aria-hidden="true"><p>Drop the PDF to add it to your contracts</p></div>
 </body>

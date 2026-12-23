@@ -35,16 +35,24 @@ button{cursor:pointer;border:0;background:none;border-radius:8px;min-height:44px
 #filter{margin:0 8px 10px;height:44px;padding:0 12px;border-radius:8px;border:1px solid var(--rail-dim);background:transparent}
 #filter::placeholder{color:var(--rail-dim)}
 #docs{flex:1;overflow-y:auto;min-height:80px;scrollbar-color:var(--rail-dim) transparent;padding:3px}
+#docs li{position:relative}
 #docs li+li{margin-top:2px}
-#docs label{display:block;padding:10px 12px 11px;border-radius:6px;cursor:pointer;overflow-wrap:anywhere}
+#docs label{display:block;padding:10px 44px 11px 12px;border-radius:6px;cursor:pointer;overflow-wrap:anywhere}
 #docs label:hover{background:var(--rail-2)}
 #docs input{position:absolute;opacity:0;width:1px;height:1px}
 #docs strong{display:block;font-weight:550;line-height:1.35}
-#docs span{display:block;font-size:14px;line-height:1.4;color:var(--rail-dim)}
+#docs span{display:block;text-wrap:balance;font-size:14px;line-height:1.4;color:var(--rail-dim)}
 /* a chosen contract gets a paper label, like the title label on a bound volume */
 #docs :checked+label{background:#fffefc;color:#1f1416;box-shadow:0 1px 0 #0004}
 #docs :checked+label span{color:#6b5a5d}
-#docs :focus-visible+label{outline:3px solid var(--hl);outline-offset:-1px}
+#docs .remove{position:absolute;top:0;right:0;width:44px;color:var(--rail-dim)}
+#docs .remove::before{content:"";display:block;width:18px;height:18px;margin:auto;background:currentColor;
+  mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v5M14 11v5'/%3E%3C/svg%3E") center/contain no-repeat}
+#docs .remove:hover{color:var(--rail-ink)}
+#docs :checked~.remove{color:#6b5a5d}
+#docs :checked~.remove:hover{color:#7a1a31}
+#docs :checked~.remove:focus-visible{outline-color:#7a1a31;outline-offset:-3px}
+#docs input:focus-visible+label{outline:3px solid var(--hl);outline-offset:-1px}
 #docs .note{padding:10px 12px;color:var(--rail-dim);font-size:15px}
 #docs .note button{color:var(--rail-ink);text-decoration:underline;padding:0;display:block}
 #upload{padding-top:12px;position:relative}
@@ -146,6 +154,19 @@ button.flag:focus-visible{outline-offset:-3px;outline-color:var(--hl)}
 #specimen .rule{stroke:light-dark(#b7a5a9,#7a666a);stroke-width:1.5}
 #specimen .ink{stroke:light-dark(#4d1020,#e88ba0);stroke-width:2.2;stroke-linejoin:round}
 #specimen text{fill:var(--hl-ink);font:650 14px system-ui,sans-serif;text-anchor:middle}
+
+#confirm{width:min(440px,calc(100vw - 32px));padding:24px;border:0;border-radius:14px;background:var(--bg);color:var(--ink);box-shadow:0 24px 70px -12px #1f1416a6}
+#confirm::backdrop{background:#1f141699}
+#confirm h2{font:600 25px/1.2 var(--serif);letter-spacing:-.01em}
+#c-text{margin-top:14px;color:var(--dim)}
+#c-text strong,#c-text span{display:block;color:var(--ink);overflow-wrap:anywhere}
+#c-text strong{font-weight:600}
+#c-text span{font-size:14px;margin-bottom:12px}
+#c-error{margin-top:14px;padding:10px 14px;border-radius:8px;background:var(--warn);color:var(--warn-ink)}
+#confirm div{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:10px;margin-top:22px}
+#confirm button{padding:0 18px;font-weight:600;border:1.5px solid var(--line)}
+#c-yes{background:var(--brand);color:var(--on-brand);border-color:transparent!important}
+#c-yes:disabled{opacity:.55;cursor:progress}
 
 #drop{position:fixed;inset:0;display:none;place-items:center;background:color-mix(in srgb,var(--rail),transparent 8%);color:var(--rail-ink);z-index:9;font:600 30px var(--serif);text-align:center;padding:24px;pointer-events:none}
 .dragging #drop{display:grid}

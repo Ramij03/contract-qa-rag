@@ -55,7 +55,8 @@ function drawDocs() {
       state.picked[box.checked ? "add" : "delete"](doc_id);
       drawScope();
     };
-    return el("li", {}, box, el("label", { htmlFor: box.id }, el("strong", { textContent: name }), detail && el("span", { textContent: detail })));
+    const remove = el("button", { type: "button", className: "remove", title: "Delete", ariaLabel: `Delete ${name}`, onclick: () => confirmDelete(doc_id) });
+    return el("li", {}, box, el("label", { htmlFor: box.id }, el("strong", { textContent: name }), detail && el("span", { textContent: detail })), remove);
   }).filter(Boolean);
   if (!rows.length) {
     rows.push(el("li", { className: "note" }, find ? "No contract matches that name." : "No contracts yet. Add a PDF below to start."));
@@ -65,13 +66,14 @@ function drawDocs() {
 }
 
 function scopeText(ids) {
-  if (ids.length === 1) return contractName(ids[0]).name;
-  return ids.length ? `${ids.length} contracts` : `all ${state.docs.length} contracts`;
+  const searched = ids.length ? ids : state.docs.map((d) => d.doc_id);
+  if (searched.length === 1) return contractName(searched[0]).name;
+  return `${ids.length ? "" : "all "}${searched.length} contracts`;
 }
 
 function drawScope() {
   $("scope").textContent = state.docs.length ? `Searching ${scopeText([...state.picked])}` : "";
-  $("rail-title").textContent = state.docs.length ? `${state.docs.length} contracts` : "Contracts";
+  $("rail-title").textContent = state.docs.length ? `${state.docs.length} contract${state.docs.length > 1 ? "s" : ""}` : "Contracts";
   $("clear").hidden = !state.picked.size;
   $("rail-hint").textContent = state.picked.size
     ? `${state.picked.size} picked. Answers are most reliable with one.`
@@ -81,6 +83,35 @@ function drawScope() {
 $("clear").onclick = () => { state.picked.clear(); drawDocs(); };
 $("filter").oninput = drawDocs;
 $("rail-toggle").onclick = () => $("rail-toggle").setAttribute("aria-expanded", document.body.classList.toggle("rail-open"));
+
+// --- Delete ---
+
+function confirmDelete(docId) {
+  const { name, detail } = contractName(docId);
+  $("c-name").textContent = name;
+  $("c-detail").textContent = detail;
+  $("c-error").hidden = true;
+  $("c-yes").onclick = async () => {
+    $("c-yes").disabled = true;
+    try {
+      await api(`documents/${encodeURIComponent(docId)}`, { method: "DELETE" });
+      state.picked.delete(docId);
+      state.docs = state.docs.filter((d) => d.doc_id !== docId);
+      document.querySelectorAll("#uploads li:not(.busy)").forEach((li) => li.remove());  // "… is ready to search" may no longer be true
+      drawDocs();
+      $("confirm").close();
+      $("rail-title").focus();  // the button that opened the dialog is gone
+      $("live").textContent = `${name} was deleted`;
+    } catch (e) {
+      $("c-error").textContent = e.message;
+      $("c-error").hidden = false;
+    } finally {
+      $("c-yes").disabled = false;
+    }
+  };
+  $("confirm").showModal();
+}
+$("c-no").onclick = () => $("confirm").close();
 
 // --- Upload: 202 means "queued", so watch the library until the contract shows up ---
 

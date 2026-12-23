@@ -1,3 +1,7 @@
+import asyncio
+from types import SimpleNamespace
+
+import inngest
 import pytest
 from fastapi.testclient import TestClient
 
@@ -9,11 +13,17 @@ PDF = b"%PDF-1.4\n...fake but starts like a PDF"
 class FakeStore:
     collection = "c"
 
-    def documents(self):
-        return {"b-contract": 7, "a-contract": 3}
+    def __init__(self):
+        self.docs = {"b-contract": 7, "a-contract": 3}
 
-    def count(self):
-        return 10
+    def documents(self):
+        return self.docs
+
+    def count(self, doc_id=None):
+        return self.docs.get(doc_id, 0) if doc_id else sum(self.docs.values())
+
+    def delete_document(self, doc_id):
+        self.docs.pop(doc_id, None)
 
 
 @pytest.fixture
@@ -24,7 +34,8 @@ def client(monkeypatch, tmp_path):
         sent.append(event)
         return ["evt-1"]
 
-    monkeypatch.setattr(api, "get_store", lambda: FakeStore())
+    store = FakeStore()
+    monkeypatch.setattr(api, "get_store", lambda: store)
     monkeypatch.setattr(api, "UPLOAD_DIR", tmp_path)
     monkeypatch.setattr(api.inngest_client, "send", fake_send)
     c = TestClient(api.app)
@@ -72,3 +83,58 @@ def test_ui_is_served_without_shadowing_the_api(client):
         assert client.get(f"/{asset}").status_code == 200
     assert "javascript" in client.get("/text.mjs").headers["content-type"]  # browsers refuse modules with another type
     assert client.get("/documents").headers["content-type"] == "application/json"
+
+
+def test_delete_removes_the_index_entries_and_the_saved_pdf(client):
+    (client.dir / "a-contract.pdf").write_bytes(PDF)
+    (client.dir / "b-contract.pdf").write_bytes(PDF)
+    assert client.delete("/documents/a-contract").status_code == 204
+    assert client.get("/documents").json() == [{"doc_id": "b-contract", "chunks": 7}]
+    assert [f.name for f in client.dir.iterdir()] == ["b-contract.pdf"]
+    assert client.delete("/documents/a-contract").status_code == 404  # already gone
+
+
+def test_delete_works_without_a_saved_pdf(client):  # contracts loaded from the command line have none
+    assert client.delete("/documents/b-contract").status_code == 204
+
+
+def test_delete_cannot_reach_outside_the_upload_folder(client):
+    outside = client.dir.parent / "secret.pdf"
+    outside.write_bytes(PDF)
+    for path in ("/documents/..%2Fsecret", "/documents/../secret", "/documents/%2E%2E%2Fsecret"):
+        assert client.delete(path).status_code in (404, 405)
+    assert outside.exists()
+
+
+def test_delete_removes_only_the_exact_name(client):  # real names contain dots: "EX-10.1_…" is not "EX-10"
+    for name in ("X_EX-10", "X_EX-10.1_Affiliate Agreement"):
+        (client.dir / f"{name}.pdf").write_bytes(PDF)
+    assert client.delete("/documents/X_EX-10.1_Affiliate%20Agreement").status_code == 204
+    assert [f.name for f in client.dir.iterdir()] == ["X_EX-10.pdf"]
+
+
+def test_deleting_a_contract_stops_its_queued_ingestion(client):
+    """The PDF is gone, so the job must fail for good instead of retrying (or indexing it again)."""
+    ctx = SimpleNamespace(event=SimpleNamespace(data={"pdf-path": str(client.dir / "gone.pdf"), "doc-id": "gone"}))
+    with pytest.raises(inngest.NonRetriableError):
+        asyncio.run(api.rag_ingest_pdf._handler(ctx))
+
+
+def test_deleting_a_contract_mid_ingestion_does_not_bring_it_back(client, monkeypatch):
+    pdf = client.dir / "new.pdf"
+    pdf.write_bytes(PDF)
+    store = api.get_store()
+
+    async def run(_, step):
+        return step()
+
+    def deleted_while_embedding(store, batch):
+        assert client.delete("/documents/new").status_code == 204
+        store.docs["new"] = len(batch)  # the batch still lands afterwards
+
+    monkeypatch.setattr(api, "load_chunks", lambda *a: [SimpleNamespace(doc_id="new")])
+    monkeypatch.setattr(api, "is_unchanged", lambda *a: False)
+    monkeypatch.setattr(api, "index_chunks", deleted_while_embedding)
+    ctx = SimpleNamespace(event=SimpleNamespace(data={"pdf-path": str(pdf), "doc-id": "new"}), step=SimpleNamespace(run=run))
+    asyncio.run(api.rag_ingest_pdf._handler(ctx))
+    assert store.count("new") == 0
