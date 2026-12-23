@@ -6,7 +6,7 @@ WORKDIR /app
 ENV UV_COMPILE_BYTECODE=1 UV_LINK_MODE=copy UV_PYTHON_DOWNLOADS=never
 
 # Dependencies first: this layer is reused until pyproject/uv.lock change.
-COPY pyproject.toml uv.lock README.md ./
+COPY pyproject.toml uv.lock ./
 RUN uv sync --frozen --no-dev --no-install-project
 
 ENV PATH=/app/.venv/bin:$PATH \
@@ -24,6 +24,7 @@ RUN useradd --create-home app \
 TextEmbedding('snowflake/snowflake-arctic-embed-m', cache_dir='/models'); SparseTextEmbedding('Qdrant/bm25', cache_dir='/models')" \
  && chown -R app /models
 
+COPY README.md ./
 COPY src ./src
 COPY prompts ./prompts
 COPY ui ./ui

@@ -28,7 +28,8 @@ browser ─HTTP─► api (FastAPI :8000, serves the UI too) ─► qdrant (:633
 |---|---|
 | Build crashed: the Gemini client was created at import and refuses to start without an API key | Client created on first use (`gemini.client()`); importing the app needs no key |
 | Every code change re-downloaded the 0.45 GB model (13-min rebuilds): the download step came after `COPY src` | Models downloaded right after dependencies, before the code: code-only rebuild now ~2 s |
-| A separate `chown -R /models` duplicated the model into a new layer | `chown` in the same step as the download: image 3.9 → 3.1 GB |
+| Every README edit did the same (20 min): `README.md` was copied before the dependency step because `pyproject.toml` names it | README copied with the code; only the last, fast step needs it |
+| A separate `chown -R /models` duplicated the model into a new layer | `chown` in the same step as the download: image 3.9 → 3.1 GB (2.2 GB since Streamlit went) |
 | Per-question JSON logs never appeared: uvicorn configures only its own loggers | Our logger gets its own handler |
 
 ## Verified end to end (Docker, 2026-12-11)
