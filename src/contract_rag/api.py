@@ -5,6 +5,7 @@
     POST /query      question → grounded answer with verified citations (sync)
     GET  /health     liveness + which collection is served
     /api/inngest     Inngest's endpoint (it calls back here to run ingestion steps)
+    /                the web UI (static files in ui/, no build step)
 
 Inngest: with INNGEST_SIGNING_KEY / INNGEST_EVENT_KEY set it talks to Inngest Cloud; without them, to a dev
 server (INNGEST_BASE_URL, default http://127.0.0.1:8288; Docker sets http://inngest:8288).
@@ -22,6 +23,7 @@ from pathlib import Path
 import inngest
 import inngest.fast_api
 from fastapi import FastAPI, HTTPException, UploadFile
+from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
 from contract_rag.embedding import BATCH_SIZE
@@ -39,6 +41,7 @@ if not log.handlers:  # uvicorn configures only its own loggers: without this, o
     log.propagate = False
 UPLOAD_DIR = Path(os.getenv("UPLOAD_DIR", "data/uploads"))
 MAX_UPLOAD_MB = int(os.getenv("MAX_UPLOAD_MB", "25"))
+UI_DIR = Path(__file__).resolve().parents[2] / "ui"
 
 
 @cache
@@ -163,3 +166,4 @@ def query(req: QueryRequest) -> AnswerResult:  # sync def: FastAPI runs it in a 
 
 
 inngest.fast_api.serve(app, inngest_client, [rag_ingest_pdf])
+app.mount("/", StaticFiles(directory=UI_DIR, html=True), name="ui")  # last: it catches every path not matched above

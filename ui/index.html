@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- Contract text is untrusted: only our own files may run, and nothing loads from other sites. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; object-src 'none'; base-uri 'none'; form-action 'self'">
+<title>Contract Q&amp;A</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%234d1020'/%3E%3Cpath d='M9 6h14v20H9z' fill='%23fff'/%3E%3Cpath d='M12 14h14l-3 3.500 3 3.500H12z' fill='%23ffdf3d'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css">
+<script type="module" src="app.js"></script>
+</head>
+<body>
+
+<aside id="library" aria-label="Contract library">
+  <header>
+    <p class="brand">Contract Q&amp;A</p>
+    <button id="rail-toggle" type="button" aria-expanded="false" aria-controls="rail-body">Contracts</button>
+  </header>
+  <div id="rail-body">
+    <div class="rail-head">
+      <h2 id="rail-title">Contracts</h2>
+      <button id="clear" type="button" hidden>Search all</button>
+    </div>
+    <p id="rail-hint">Pick one or more to narrow the search.</p>
+    <input id="filter" type="search" placeholder="Find a contract" aria-label="Find a contract" hidden>
+    <ul id="docs" aria-labelledby="rail-title"></ul>
+    <form id="upload">
+      <input id="file" type="file" accept="application/pdf,.pdf" multiple>
+      <label for="file"><strong>Add a contract</strong><span>Drop a PDF anywhere, or browse. Up to 25 MB, with selectable text.</span></label>
+      <ul id="uploads" aria-live="polite"></ul>
+    </form>
+  </div>
+</aside>
+
+<main>
+  <div id="scroll">
+    <section id="intro">
+      <h1>Ask a question, read the clause</h1>
+      <p>Answers come only from your contracts. Every quote is checked word for word against the clause it cites, and if the answer isn’t there, you’re told so.</p>
+    </section>
+    <div id="thread"></div>
+  </div>
+  <form id="ask">
+    <div class="box">
+      <label for="question" class="sr">Question</label>
+      <textarea id="question" rows="1" minlength="3" maxlength="1000" required placeholder="What is the notice period to terminate?"></textarea>
+      <div class="bar">
+        <span id="scope"></span>
+        <button id="send" type="submit">Ask</button>
+      </div>
+    </div>
+    <ul id="examples" aria-label="Example questions"></ul>
+  </form>
+  <p id="live" class="sr" role="status"></p>
+</main>
+
+<section id="viewer" aria-label="Cited clause" tabindex="-1">
+  <header>
+    <div><h2 id="v-name">The clause behind the answer</h2><p id="v-detail">Opens here, with the quoted words highlighted</p></div>
+    <button id="v-close" type="button">Close</button>
+  </header>
+  <div id="desk">
+    <article id="sheet">
+      <!-- Before the first answer: a drawing of what will appear here -->
+      <svg id="specimen" viewBox="0 0 420 540" role="img" aria-label="Drawing of a contract page with one highlighted passage">
+        <g class="greek">
+          <path class="strong" d="M120 40h180"/>
+          <path d="M40 84h340M40 102h326M40 120h340M40 138h210"/>
+          <path class="strong" d="M40 176h128"/>
+          <path d="M64 204h316M64 222h300M64 240h316"/>
+        </g>
+        <path class="hl" d="M61 262h322v18H61zM61 281h306v18H61zM61 300h174v18H61z"/>
+        <g class="greek">
+          <path class="quoted" d="M64 271h316M64 290h300M64 309h168"/>
+          <path d="M64 340h316M64 358h252"/>
+          <path class="strong" d="M40 396h96"/>
+          <path d="M40 424h340M40 442h152"/>
+        </g>
+        <path class="rule" d="M40 506h140M240 506h140"/>
+        <path class="ink" d="M48 498c10-26 22-34 24-22s-14 26-8 24 14-22 20-20-6 18 2 16 10-14 16-12-2 12 6 10 16-16 22-14 6 10 34 2"/>
+        <path class="flag" d="M388 258h44v26h-44l8-13z"/>
+        <text x="411" y="276">1</text>
+      </svg>
+      <div id="clause" hidden></div>
+    </article>
+    <p id="v-note" hidden>Clause text as read from the PDF. Check the original before relying on layout or tables.</p>
+  </div>
+</section>
+
+<div id="scrim" hidden></div>
+<div id="drop" aria-hidden="true"><p>Drop the PDF to add it to your contracts</p></div>
+</body>
+</html>

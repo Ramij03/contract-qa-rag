@@ -8,7 +8,7 @@ Evaluated on real contracts from the [CUAD dataset](https://www.atticusprojectai
 whose lawyer-labelled clauses double as the evaluation set. Runs with one command (`make demo`); every design decision
 is written up in [`docs/decisions/`](docs/decisions/).
 
-![Contract Q&A: answer with a verified citation](docs/images/ui.jpg)
+![An answer on the left; on the right, the cited clause with the quoted words highlighted](docs/images/answer.jpg)
 
 ## Results (held-out test set: 50 contracts never looked at while building)
 
@@ -64,6 +64,23 @@ with no error: a missing query prefix the local model expects, chunks longer tha
 input (3 of 846, cut off unseen; now split using the model's own tokenizer), and vectors from two models mixed
 in one index (one collection per model). See [`03-embeddings.md`](docs/decisions/03-embeddings.md).
 
+## The app
+
+Every citation opens the clause it came from, with the quoted words highlighted. Yellow means one thing only:
+those words were found in the contract, digit for digit.
+
+| Start: pick contracts, ask, or drop in a PDF | Dark mode, with how the answer was made |
+|---|---|
+| ![Start screen with the contract library](docs/images/start.jpg) | ![Dark mode answer about a liability cap](docs/images/dark.jpg) |
+
+<p>
+  <img src="docs/images/phone-answer.jpg" width="250" alt="Phone: answer with its source">
+  <img src="docs/images/phone-clause.jpg" width="250" alt="Phone: the clause with the quote highlighted">
+</p>
+
+If nothing in the contracts supports an answer, the app says so. If the model gives a quote that isn't in the
+contract, the quote is dropped and the claim is marked, not hidden.
+
 ## How it works
 
 ```
@@ -92,19 +109,21 @@ Question ─► dense + BM25 search ─► RRF fusion ─► top chunks ─► w
 
 ## Run it
 
-**Everything in Docker** (Qdrant, API, Inngest, UI):
+**Everything in Docker** (Qdrant, the app, Inngest):
 ```bash
 cp .env.example .env          # add GEMINI_API_KEY
 make demo                     # builds, starts, loads 5 sample contracts
 ```
-UI http://localhost:8501 · API docs http://localhost:8000/docs · Inngest runs http://localhost:8288
+App http://localhost:8000 · API docs http://localhost:8000/docs · Inngest runs http://localhost:8288
+
+Port 8000 taken? `make demo APP_PORT=8010`.
 
 **Local development:**
 ```bash
 uv sync
-uv run pytest                                  # 71 tests; no API key or server needed
-uv run uvicorn contract_rag.api:app --port 8000
-uv run streamlit run ui/app.py                 # API_URL defaults to http://localhost:8000
+uv run pytest                                  # 72 tests; no API key or server needed
+node --test tests/ui_text.test.mjs             # UI text logic (quote highlighting, names)
+uv run uvicorn contract_rag.api:app --port 8000   # UI and API on http://localhost:8000
 npx inngest-cli@latest dev -u http://localhost:8000/api/inngest   # only for uploads via the API/UI
 ```
 Without Docker, Qdrant runs embedded in `./qdrant_local`. Ingest from the command line:
@@ -122,7 +141,7 @@ Inspect how any PDF is parsed: `uv run python -m contract_rag.parsing path/to/co
 
 ## Stack
 Python 3.13 · uv · Qdrant · fastembed (arctic-embed-m dense, BM25 sparse, optional reranker) · Gemini · pymupdf4llm ·
-FastAPI + Inngest (durable, per-batch ingestion steps) · Streamlit · Docker Compose · pytest
+FastAPI + Inngest (durable, per-batch ingestion steps) · HTML/CSS/JS front end with no build step · Docker Compose · pytest
 
 ## Limits (honest list)
 - Embeddings run locally (~10 chunks/s on a laptop CPU, all 510 contracts ≈ 40 min).

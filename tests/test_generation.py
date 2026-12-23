@@ -56,6 +56,7 @@ def test_verify_citations_drops_bad_ids_fakes_and_duplicates():
     kept, rejected = verify_citations(llm, SOURCES)
     assert [(c.source_id, c.doc_id, c.page_start) for c in kept] == [(1, "acme", 4)]
     assert rejected == 2
+    assert kept[0].section_text == SOURCES[0].text  # the UI highlights the quote inside it
 
 
 # --- prompt ---

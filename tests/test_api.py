@@ -63,3 +63,12 @@ def test_documents_sorted_with_counts(client):
 def test_query_rejects_huge_doc_filter(client):
     r = client.post("/query", json={"question": "What is the notice period?", "doc_ids": ["x"] * 201})
     assert r.status_code == 422
+
+
+def test_ui_is_served_without_shadowing_the_api(client):
+    page = client.get("/")
+    assert page.status_code == 200 and "Content-Security-Policy" in page.text
+    for asset in ("style.css", "app.js", "text.mjs", "fonts/source-serif.woff2"):
+        assert client.get(f"/{asset}").status_code == 200
+    assert "javascript" in client.get("/text.mjs").headers["content-type"]  # browsers refuse modules with another type
+    assert client.get("/documents").headers["content-type"] == "application/json"

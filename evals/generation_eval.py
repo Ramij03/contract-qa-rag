@@ -144,7 +144,7 @@ def run(qs, ans, ver, ans_path, ver_path, store) -> None:
     for i, q in enumerate(qs, 1):
         if q["id"] not in ans:
             r = generation.answer(q["question"], [q["doc_id"]], store=store)
-            ans[q["id"]] = {"id": q["id"], **r.model_dump()}
+            ans[q["id"]] = {"id": q["id"], **r.model_dump(exclude={"citations": {"__all__": {"section_text"}}})}
             append(ans_path, ans[q["id"]])
         a = ans[q["id"]]
         if a["status"] != "not_found" and q["id"] not in ver and not JUDGE_MODEL.startswith("claude"):

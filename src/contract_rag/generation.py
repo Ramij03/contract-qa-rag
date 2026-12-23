@@ -48,6 +48,7 @@ class Citation(BaseModel):
     page_start: int
     page_end: int
     quote: str
+    section_text: str  # the whole cited clause, so the UI can show the quote in its context
 
 
 class AnswerResult(BaseModel):
@@ -115,6 +116,7 @@ def verify_citations(llm: LLMAnswer, sources: list[Source]) -> tuple[list[Citati
         kept.append(Citation(
             source_id=c.source_id, doc_id=s.doc_id, doc_title=s.doc_title, section_title=s.section_title,
             page_start=s.page_start, page_end=s.page_end, quote=c.quote,
+            section_text=s.text,
         ))
     return kept, rejected
 

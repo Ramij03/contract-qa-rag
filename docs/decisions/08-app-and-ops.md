@@ -1,20 +1,22 @@
 # 08 — App, packaging and operations
 
-Code: `src/contract_rag/api.py`, `ui/app.py`, `Dockerfile`, `docker-compose.yml`, `Makefile`
-Tests: `tests/test_api.py`
+Code: `src/contract_rag/api.py`, `ui/` (`index.html`, `style.css`, `app.js`, `text.mjs`), `Dockerfile`, `docker-compose.yml`, `Makefile`
+Tests: `tests/test_api.py`, `tests/ui_text.test.mjs`
 
 ## Shape
 ```
-browser ─► ui (Streamlit :8501) ─HTTP─► api (FastAPI :8000) ─► qdrant (:6333)
-                                          │  ▲                └► Gemini (answers)
-                              event ──────┘  └── step calls ── inngest (dev server :8288)
+browser ─HTTP─► api (FastAPI :8000, serves the UI too) ─► qdrant (:6333)
+                 │  ▲                                  └► Gemini (answers)
+         event ──┘  └── step calls ── inngest (dev server :8288)
 ```
 | Decision | Why |
 |---|---|
 | UI talks only to the API | One owner of the data; the UI can be swapped (React, Slack bot) without touching retrieval |
 | `POST /ingest` saves the PDF, sends an Inngest event, returns **202** | Ingesting a long contract takes 10-60 s; the user shouldn't wait on an open HTTP request. Inngest runs it as per-batch steps with retries and a dashboard |
 | `POST /query` stays synchronous | The user is waiting for exactly this answer; a queue would only add polling |
-| One image for API and UI | Same code and dependencies; compose picks the command |
+| UI is plain HTML/CSS/JS served by the API | First version was Streamlit: quick, but it looked like a form and couldn't show a clause beside the answer. Static files need no build step, no extra container and no CORS, and dropping Streamlit removed its dependencies |
+| `/query` returns the whole cited clause (`section_text`) | The UI highlights the quote inside its clause, so a reader checks it in context. The highlighter uses the API's word-exact rule: a changed number is never highlighted |
+| Contract text reaches the page only as text nodes, plus a Content-Security-Policy | A PDF is untrusted input: `<script>` in a contract must show up as text, never run |
 | Embedding models baked into the image | First request isn't a 0.45 GB download; containers start ready |
 | Named volumes for Qdrant data and uploads | `docker compose down` / rebuilds keep the index |
 | Versions pinned (Qdrant 1.20 = client 1.20, Inngest 1.53) | `latest` breaks silently on a future pull |

@@ -9,13 +9,11 @@ dependencies = [
     "fastapi>=0.166.0",
     "fastembed>=0.9.1",
     "google-genai>=3.9.0",
-    "httpx>=0.29.0",
     "inngest>=0.5.20",
     "pymupdf4llm>=2.2",
     "python-dotenv>=1.2.4",
     "python-multipart>=0.0.34",
     "qdrant-client>=1.20.0",
-    "streamlit>=1.68.0",
     "uvicorn>=0.56.0",
 ]
 
@@ -28,5 +26,6 @@ module-name = "contract_rag"
 
 [dependency-groups]
 dev = [
+    "httpx>=0.29.0",
     "pytest>=9.2.0",
 ]

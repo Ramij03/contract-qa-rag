@@ -12,5 +12,6 @@ jobs:
         with:
           path: .models
           key: models-${{ hashFiles('src/contract_rag/embedding.py') }}
+      - run: node --test tests/ui_text.test.mjs
       - run: uv sync --frozen
       - run: uv run pytest -q  # no API key needed: Gemini calls are faked

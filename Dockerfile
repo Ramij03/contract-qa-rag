@@ -1,4 +1,4 @@
-# One image for the API and the UI (compose picks the command).
+# The API, which also serves the web UI.
 FROM python:3.13-slim
 
 COPY --from=ghcr.io/astral-sh/uv:0.13.12 /uv /usr/local/bin/uv
@@ -33,5 +33,5 @@ RUN uv sync --frozen --no-dev
 RUN mkdir -p /data && chown app /data
 USER app
 
-EXPOSE 8000 8501
+EXPOSE 8000
 CMD ["uvicorn", "contract_rag.api:app", "--host", "0.0.0.0", "--port", "8000"]
